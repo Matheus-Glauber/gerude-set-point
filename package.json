@@ -1,0 +1,35 @@
+{
+  "name": "gerude-set-point",
+  "version": "1.0.0",
+  "description": "Sistema que realiza o gerenciamento de partidas, times, pontuações do voleibol.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "next dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Matheus-Glauber/gerude-set-point.git"
+  },
+  "keywords": [
+    "volei",
+    "voleibol",
+    "partida",
+    "gerenciador",
+    "voley",
+    "management",
+    "setpoint",
+    "point"
+  ],
+  "author": "glauber.jordao",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Matheus-Glauber/gerude-set-point/issues"
+  },
+  "homepage": "https://github.com/Matheus-Glauber/gerude-set-point#readme",
+  "dependencies": {
+    "next": "^15.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
