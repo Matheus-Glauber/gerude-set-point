@@ -28,7 +28,8 @@
   },
   "homepage": "https://github.com/Matheus-Glauber/gerude-set-point#readme",
   "dependencies": {
-    "next": "15.3.8",
+    "next": "^15.3.8",
+    "nvm": "^0.0.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   }
