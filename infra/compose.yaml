@@ -1,0 +1,12 @@
+services:
+  database-gerude-set-point:
+    image: postgres:17.5-alpine3.22
+    env_file:
+      - ../.env.development
+    ports:
+      - "5433:5432"
+    volumes:
+      - gerude_set_point_db_data:/var/lib/postgresql/data
+
+volumes:
+  gerude_set_point_db_data:
