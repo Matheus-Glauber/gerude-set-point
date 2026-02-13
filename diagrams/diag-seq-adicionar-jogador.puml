@@ -1,0 +1,72 @@
+@startuml adicionar-jogador
+
+title Jornada Para Adicionar Jogador
+
+actor "Organizador de Partidas" as Organizador
+participant "Interface do Sistema" as UI
+participant "API" as API
+participant "Controlador de Jogadores" as Controller
+database "Banco de Dados" as DB
+
+Organizador -> UI : Acessa formulário de cadastro de jogador
+activate UI
+
+UI --> Organizador : Exibe formulário com campos:\n- Nome\n- Altura\n- Peso\n- Data de Nascimento\n- Gênero \n- Etnia
+
+Organizador -> UI : Preenche dados do jogador
+note right of Organizador
+  Dados do Jogador:
+  - Nome: String
+  - Altura: Decimal (metros)
+  - Peso: Decimal (kg)
+  - Data de Nascimento: Date
+  - Gênero: String
+  - Etnia: String
+end note
+
+Organizador -> UI : Clica em "Salvar"
+
+UI -> API : POST /api/v1/jogadores
+activate API
+note right of UI
+  Request Body:
+  {
+    "nome": "João Silva",
+    "altura": 1.85,
+    "peso": 78.5,
+    "dataNascimento": "1995-03-15",
+    "genero": "Masculino"
+    "etnia": "Pardo"
+  }
+end note
+
+API -> Controller : criarJogador(dadosJogador)
+activate Controller
+
+Controller -> Controller : validarDados(dadosJogador)
+
+alt Dados válidos
+    Controller -> DB : INSERT jogador
+    activate DB
+    DB --> Controller : jogadorCriado
+    deactivate DB
+
+    Controller --> API : { success: true, jogador: jogadorCriado }
+    deactivate Controller
+
+    API --> UI : 201 Created\n{ id, nome, altura, peso, dataNascimento, etnia }
+    deactivate API
+
+    UI --> Organizador : Exibe mensagem de sucesso:\n"Jogador cadastrado com sucesso!"
+    deactivate UI
+
+else Dados inválidos
+    Controller --> API : { success: false, errors: [...] }
+
+    API --> UI : 400 Bad Request\n{ errors: [...] }
+
+    UI --> Organizador : Exibe erros de validação
+end
+
+@enduml
+
