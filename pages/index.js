@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-gray-900 text-white">
@@ -34,9 +36,9 @@ function Home() {
               <button className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all">
                 Entrar
               </button>
-              <button className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold">
+              <Link href="/create_account" className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold">
                 Criar Conta
-              </button>
+              </Link>
             </div>
           </div>
         </div>
