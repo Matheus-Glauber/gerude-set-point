@@ -37,7 +37,21 @@ function CreateAccount() {
     const genero = formData.get("genero");
     const etnia = formData.get("etnia");
 
-    console.log({ nickname, nome_completo, email, senha, data_nascimento, altura, peso, genero, etnia });
+    const requestBody = { nickname, nome_completo, email, senha, data_nascimento, altura, peso, genero, etnia };
+
+    const response = await fetch("/api/v1/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody),
+    });
+
+    if (!response.ok) {
+      const { error } = await response.json();
+      console.error("Erro ao criar usuário:", error);
+      return;
+    }
+
+    router.push("/");
   }
 
   return (
@@ -78,7 +92,7 @@ function CreateAccount() {
               Crie sua{" "}
               <span className="text-emerald-400">conta</span>
             </h2>
-            <form className="mx-auto max-w-lg text-left">
+            <form className="mx-auto max-w-lg text-left" onSubmit={handleSubmit}>
               <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8">
                 {/* Nome de Usuário */}
                 <div>
