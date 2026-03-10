@@ -1,26 +1,31 @@
-import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { getIronSession } from "iron-session";
+import { sessionOptions } from "src/lib/session";
 
-export default function ProfilePage() {
+export async function getServerSideProps({ req, res }) {
+  const session = await getIronSession(req, res, sessionOptions);
+
+  if (!session.user) {
+    return {
+      redirect: {
+        destination: "/authentication",
+        permanent: false,
+      },
+    };
+  }
+
+  return {
+    props: { user: session.user },
+  };
+}
+
+export default function ProfilePage({ user }) {
   const router = useRouter();
-  const [user, setUser] = useState(null);
 
-  useEffect(() => {
-    const stored = sessionStorage.getItem("user");
-    if (!stored) {
-      router.push("/authentication");
-      return;
-    }
-    setUser(JSON.parse(stored));
-  }, [router]);
-
-  if (!user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-900">
-        <p className="text-gray-400 text-lg animate-pulse">Carregando...</p>
-      </div>
-    );
+  async function handleLogout() {
+    await fetch("/api/v1/auth/logout", { method: "POST" });
+    router.push("/authentication");
   }
 
   const InfoCard = ({ label, value }) => (
@@ -49,10 +54,7 @@ export default function ProfilePage() {
             </nav>
             <div className="flex items-center space-x-3">
               <button
-                onClick={() => {
-                  sessionStorage.removeItem("user");
-                  router.push("/authentication");
-                }}
+                onClick={handleLogout}
                 className="px-4 py-2 text-sm font-medium text-red-400 border border-red-400/50 rounded-lg hover:bg-red-400/10 transition-all"
               >
                 Sair
@@ -75,9 +77,7 @@ export default function ProfilePage() {
                   {user.nickname?.[0]?.toUpperCase() ?? "?"}
                 </span>
               </div>
-              <h2 className="text-3xl font-extrabold">
-                {user.nickname}
-              </h2>
+              <h2 className="text-3xl font-extrabold">{user.nickname}</h2>
               <p className="text-gray-400 mt-1">{user.email}</p>
             </div>
 
@@ -111,4 +111,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

@@ -1,6 +1,22 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { getIronSession } from "iron-session";
+import { sessionOptions } from "src/lib/session";
 
-function Home() {
+export async function getServerSideProps({ req, res }) {
+  const session = await getIronSession(req, res, sessionOptions);
+  return {
+    props: { user: session.user ?? null },
+  };
+}
+
+function Home({ user }) {
+  const router = useRouter();
+
+  async function handleLogout() {
+    await fetch("/api/v1/auth/logout", { method: "POST" });
+    router.push("/authentication");
+  }
   return (
     <div className="flex flex-col min-h-screen bg-gray-900 text-white">
       {/* Header */}
@@ -45,18 +61,37 @@ function Home() {
 
             {/* Botões de Autenticação */}
             <div className="flex items-center space-x-3">
-              <Link
-                href="/authentication"
-                className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-              >
-                Entrar
-              </Link>
-              <Link
-                href="/create_account"
-                className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold"
-              >
-                Criar Conta
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    href="/profile"
+                    className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
+                  >
+                    {user.nickname}
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="px-4 py-2 text-sm font-medium text-red-400 border border-red-400/50 rounded-lg hover:bg-red-400/10 transition-all"
+                  >
+                    Sair
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/authentication"
+                    className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
+                  >
+                    Entrar
+                  </Link>
+                  <Link
+                    href="/create_account"
+                    className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold"
+                  >
+                    Criar Conta
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -76,12 +111,14 @@ function Home() {
               gerenciar partidas esportivas. Cadastre jogadores, monte times,
               registre resultados e acompanhe o ranking dos seus campeonatos.
             </p>
-            <Link
-              href="/create_account"
-              className="px-8 py-3 bg-emerald-500 text-gray-900 font-bold rounded-lg text-lg hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/25"
-            >
-              Comece Agora
-            </Link>
+            {!user && (
+              <Link
+                href="/create_account"
+                className="px-8 py-3 bg-emerald-500 text-gray-900 font-bold rounded-lg text-lg hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/25"
+              >
+                Comece Agora
+              </Link>
+            )}
           </div>
         </section>
 

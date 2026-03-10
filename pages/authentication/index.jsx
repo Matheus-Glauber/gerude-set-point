@@ -1,6 +1,21 @@
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { useState } from "react";
+import { getIronSession } from "iron-session";
+import { sessionOptions } from "src/lib/session";
+
+export async function getServerSideProps({ req, res }) {
+  const session = await getIronSession(req, res, sessionOptions);
+  if (session.user) {
+    return {
+      redirect: {
+        destination: "/profile",
+        permanent: false,
+      },
+    };
+  }
+  return { props: {} };
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,8 +36,6 @@ export default function LoginPage() {
     });
 
     if (response.ok) {
-      const data = await response.json();
-      sessionStorage.setItem("user", JSON.stringify(data.user));
       router.push("/profile");
     } else {
       const data = await response.json().catch(() => ({}));
