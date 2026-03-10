@@ -41,6 +41,7 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
+    "iron-session": "^8.0.4",
     "next": "^15.3.8",
     "node-pg-migrate": "^8.0.4",
     "nvm": "^0.0.4",

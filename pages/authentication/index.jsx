@@ -21,6 +21,8 @@ export default function LoginPage() {
     });
 
     if (response.ok) {
+      const data = await response.json();
+      sessionStorage.setItem("user", JSON.stringify(data.user));
       router.push("/profile");
     } else {
       const data = await response.json().catch(() => ({}));

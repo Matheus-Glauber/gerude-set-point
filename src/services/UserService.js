@@ -48,6 +48,6 @@ async function authenticationUser(authenticationRequest) {
   }
 
   return user;
-} {}
+}
 
 export { createUser, authenticationUser };
