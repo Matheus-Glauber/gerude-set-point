@@ -1,7 +1,9 @@
-import { createUser as createUserRepository } from "../repository/userRepository";
-import { createPlayer as createPlayerRepository} from "../repository/playerRepository";
+import {createUser as createUserRepository, findUserByEmail} from "../repository/userRepository";
+import { createPlayer as createPlayerRepository } from "../repository/playerRepository";
 import { User } from "../models/User";
-import {Player} from "../models/Player";
+import { Player } from "../models/Player";
+import { AuthError } from "src/errors/AuthError"
+import passwordService from "./passwordService";
 
 async function createUser(userRequest) {
   const createdBy = userRequest.created_by || "gerude-set-point";
@@ -16,7 +18,7 @@ async function createUser(userRequest) {
     ethnicity: userRequest.ethnicity,
     createdBy,
     auditObservations: userRequest.auditObservations,
-  })
+  });
 
   const playerResult = await createPlayerRepository(player);
 
@@ -32,4 +34,20 @@ async function createUser(userRequest) {
   return await createUserRepository(user);
 }
 
-export { createUser };
+async function authenticationUser(authenticationRequest) {
+  const user = await findUserByEmail(authenticationRequest.email);
+
+  if (!user) {
+    throw new Error("Usuário não encontrado.");
+  }
+
+  const authIsSuccessful = await passwordService.comparePassword(authenticationRequest.password, user.password);
+
+  if (!authIsSuccessful) {
+    throw new AuthError("Usuário ou Senha incorreta.");
+  }
+
+  return user;
+} {}
+
+export { createUser, authenticationUser };

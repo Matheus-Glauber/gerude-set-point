@@ -23,4 +23,3 @@ export function userRequest({
     created_by,
   };
 }
-

@@ -17,26 +17,44 @@ function Home() {
 
             {/* Navegação Central */}
             <nav className="hidden md:flex space-x-8">
-              <a href="#" className="text-gray-300 hover:text-emerald-400 transition-colors font-medium">
+              <a
+                href="#"
+                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
+              >
                 Início
               </a>
-              <a href="#" className="text-gray-300 hover:text-emerald-400 transition-colors font-medium">
+              <a
+                href="#"
+                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
+              >
                 Partidas
               </a>
-              <a href="#" className="text-gray-300 hover:text-emerald-400 transition-colors font-medium">
+              <a
+                href="#"
+                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
+              >
                 Jogadores
               </a>
-              <a href="#" className="text-gray-300 hover:text-emerald-400 transition-colors font-medium">
+              <a
+                href="#"
+                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
+              >
                 Ranking
               </a>
             </nav>
 
             {/* Botões de Autenticação */}
             <div className="flex items-center space-x-3">
-              <button className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all">
+              <Link
+                href="/authentication"
+                className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
+              >
                 Entrar
-              </button>
-              <Link href="/create_account" className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold">
+              </Link>
+              <Link
+                href="/create_account"
+                className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold"
+              >
                 Criar Conta
               </Link>
             </div>
@@ -51,17 +69,19 @@ function Home() {
           <div className="absolute inset-0 bg-linear-to-br from-emerald-900/20 via-gray-900 to-gray-900"></div>
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
             <h2 className="text-5xl sm:text-6xl font-extrabold mb-6">
-              Gerencie suas{" "}
-              <span className="text-emerald-400">partidas</span>
+              Gerencie suas <span className="text-emerald-400">partidas</span>
             </h2>
             <p className="text-xl text-gray-400 max-w-3xl mx-auto mb-10">
               O Gerude SetPoint é o seu sistema completo para organizar e
               gerenciar partidas esportivas. Cadastre jogadores, monte times,
               registre resultados e acompanhe o ranking dos seus campeonatos.
             </p>
-            <button className="px-8 py-3 bg-emerald-500 text-gray-900 font-bold rounded-lg text-lg hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/25">
+            <Link
+              href="/create_account"
+              className="px-8 py-3 bg-emerald-500 text-gray-900 font-bold rounded-lg text-lg hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/25"
+            >
               Comece Agora
-            </button>
+            </Link>
           </div>
         </section>
 
@@ -135,9 +155,8 @@ function Home() {
             <div className="text-gray-500 text-sm text-center md:text-right">
               <p>&copy; 2026 Gerude SetPoint. Todos os direitos reservados.</p>
               <p className="mt-1">
-                Feito com{" "}
-                <span className="text-emerald-400">&hearts;</span> para o
-                esporte.
+                Feito com <span className="text-emerald-400">&hearts;</span>{" "}
+                para o esporte.
               </p>
             </div>
           </div>
