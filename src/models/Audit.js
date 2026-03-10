@@ -1,9 +1,6 @@
-export function Audit({
-  createBy,
-  auditObservations,
-}){
+export function Audit({ createBy, auditObservations }) {
   return {
     createBy,
     auditObservations,
-  }
+  };
 }
