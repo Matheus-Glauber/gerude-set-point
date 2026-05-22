@@ -1,0 +1,120 @@
+@startuml criar-partida-tenis
+
+title Jornada para Criar uma Partida de Tênis
+
+actor "Usuário Autenticado" as Usuario
+participant "Interface do Sistema\n(/tennis/new)" as UI
+participant "API\n/api/v1/players" as PlayersAPI
+participant "API\n/api/v1/tennis/matches" as MatchAPI
+participant "TennisMatchService\ncriarMatch()" as Service
+database "Banco de Dados" as DB
+
+== Passo 1 – Selecionar modelo da partida ==
+
+Usuario -> UI : Acessa /tennis/new
+activate UI
+UI --> Usuario : Exibe wizard\nPasso 1: Escolher modelo
+
+Usuario -> UI : Seleciona modelo\n(Super Tie-Break | Rápida | Normal Rápida | Normal)
+UI --> Usuario : Avança para Passo 2
+
+== Passo 2 – Selecionar Jogador 1 ==
+
+UI --> Usuario : Exibe campo de busca\n"Pesquisar Jogador 1"
+
+Usuario -> UI : Digita nome ou apelido (≥ 2 caracteres)
+UI -> PlayersAPI : GET /api/v1/players?q=<termo>
+activate PlayersAPI
+PlayersAPI -> DB : SELECT * FROM players\nWHERE nickName ILIKE '%termo%'\n   OR name ILIKE '%termo%'
+activate DB
+DB --> PlayersAPI : lista de jogadores
+deactivate DB
+PlayersAPI --> UI : 200 OK [ { id, nickName, name, is_guest }, ... ]
+deactivate PlayersAPI
+UI --> Usuario : Exibe lista de resultados
+
+alt Jogador encontrado
+    Usuario -> UI : Clica no jogador desejado
+    UI --> Usuario : Jogador 1 selecionado ✓
+
+else Jogador não encontrado → adicionar convidado
+    Usuario -> UI : Clica em "+ Adicionar como convidado"
+    UI --> Usuario : Exibe mini formulário\n(nome + apelido)
+    Usuario -> UI : Preenche dados e confirma
+
+    UI -> PlayersAPI : POST /api/v1/players\n{ name, nickName }
+    activate PlayersAPI
+    PlayersAPI -> DB : INSERT INTO players\n(is_guest = true)
+    activate DB
+    DB --> PlayersAPI : jogadorCriado
+    deactivate DB
+    PlayersAPI --> UI : 201 Created { id, nickName, name, is_guest: true }
+    deactivate PlayersAPI
+    UI --> Usuario : Jogador 1 (convidado) selecionado ✓
+end
+
+UI --> Usuario : Avança para Passo 3
+
+== Passo 3 – Selecionar Jogador 2 ==
+
+note over UI : Repete o mesmo fluxo de busca/seleção\nexcluindo o jogador já escolhido no Passo 2
+
+UI --> Usuario : Jogador 2 selecionado ✓\nAvança para Passo 4
+
+== Passo 4 – Confirmar e Iniciar ==
+
+UI --> Usuario : Exibe resumo:\n- Modelo da partida\n- Jogador 1 vs Jogador 2\n- Seleção de quem saca primeiro
+
+Usuario -> UI : Seleciona sacador inicial
+Usuario -> UI : Clica em "🎾 Iniciar Partida"
+
+UI -> MatchAPI : POST /api/v1/tennis/matches
+activate MatchAPI
+note right of UI
+  Headers: Cookie: <session>
+  Body: {
+    "player1_id": "uuid-p1",
+    "player2_id": "uuid-p2",
+    "match_type": "NORMAL_RAPIDA",
+    "match_format": "SINGLES",
+    "server_start_id": "uuid-p1"
+  }
+end note
+
+MatchAPI -> MatchAPI : getIronSession()\nverifica session.user
+
+alt Não autenticado
+    MatchAPI --> UI : 401 Unauthorized
+    UI --> Usuario : Redireciona para /authentication
+end
+
+MatchAPI -> Service : createMatch({ player1_id, player2_id, match_type, ... })
+activate Service
+
+Service -> DB : INSERT INTO single_tennis_matches
+activate DB
+DB --> Service : match { id, match_type, status: 'IN_PROGRESS', ... }
+deactivate DB
+
+Service -> DB : INSERT INTO single_match_sets\n(set_number=1, status='IN_PROGRESS')
+activate DB
+DB --> Service : set1 { id, set_number: 1 }
+deactivate DB
+
+Service -> DB : INSERT INTO single_match_games\n(game_number=1, is_tiebreak=false*\n* true para Super Tie-Break)
+activate DB
+DB --> Service : game1 { id, game_number: 1 }
+deactivate DB
+
+Service --> MatchAPI : fullMatchState { id, match_type, sets, currentSet, currentGame, ... }
+deactivate Service
+
+MatchAPI --> UI : 201 Created\n{ fullMatchState }
+deactivate MatchAPI
+
+UI -> UI : router.push("/tennis/<id>/score")
+UI --> Usuario : Redireciona para tela de pontuação
+deactivate UI
+
+@enduml
+

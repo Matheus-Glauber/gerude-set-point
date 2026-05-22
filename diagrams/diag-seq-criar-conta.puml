@@ -1,0 +1,79 @@
+@startuml criar-conta
+
+title Jornada de Criação de Conta
+
+actor "Novo Usuário" as Usuario
+participant "Interface do Sistema\n(/create_account)" as UI
+participant "API\nPOST /api/v1/users" as API
+participant "UserService\ncriarUser()" as UserService
+participant "passwordService\nhashPassword()" as PwdService
+database "Banco de Dados\n(players + users)" as DB
+
+Usuario -> UI : Acessa /create_account
+activate UI
+UI --> Usuario : Exibe formulário de cadastro\n(nickname, nome, email, senha,\ndata nascimento, altura, peso, gênero, etnia)
+
+Usuario -> UI : Preenche os campos e clica em "Cadastrar"
+
+UI -> API : POST /api/v1/users
+activate API
+note right of UI
+  Request Body:
+  {
+    "nickname": "joao99",
+    "nome_completo": "João Silva",
+    "email": "joao@email.com",
+    "senha": "SenhaSegura123!",
+    "data_nascimento": "1995-03-15",
+    "altura": "1.85",
+    "peso": "78",
+    "genero": "Masculino",
+    "etnia": "Pardo"
+  }
+end note
+
+API -> PwdService : hashPassword(senha)
+activate PwdService
+PwdService --> API : hashedPassword
+deactivate PwdService
+
+API -> UserService : createUser(userRequest)
+activate UserService
+
+UserService -> DB : INSERT INTO players\n(id, nickName, name, dateOfBirth, ..., is_guest=false)
+activate DB
+DB --> UserService : playerCriado { id, nickName, ... }
+deactivate DB
+
+UserService -> DB : INSERT INTO users\n(id, email, password, nickname, id_players, ...)
+activate DB
+
+alt E-mail já cadastrado (constraint email)
+    DB --> UserService : throws error code 23505 (email)
+    deactivate DB
+    UserService --> API : throws error
+    deactivate UserService
+    API --> UI : 409 Conflict\n{ field: "email", error: "Este e-mail já está cadastrado." }
+    UI --> Usuario : Destaca campo email com erro
+
+else Nickname já em uso (constraint nickName)
+    DB --> UserService : throws error code 23505 (nickName)
+    UserService --> API : throws error
+    API --> UI : 409 Conflict\n{ field: "nickname", error: "Este nome de usuário já está em uso." }
+    UI --> Usuario : Destaca campo nickname com erro
+
+else Dados válidos
+    DB --> UserService : userCriado { id, email, nickname, ... }
+    deactivate DB
+    UserService --> API : userCriado
+    deactivate UserService
+
+    API --> UI : 201 Created\n{ id, email, nickname, createdAt, ... }
+    deactivate API
+
+    UI --> Usuario : Exibe tela de sucesso:\n"Conta criada com sucesso!\nBem-vindo, joao99!"
+    deactivate UI
+end
+
+@enduml
+

@@ -134,14 +134,20 @@ function Home({ user }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Tênis */}
-            <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10 transition-all">
+            <Link
+              href={user ? "/tennis/new" : "/authentication"}
+              className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10 transition-all block"
+            >
               <div className="text-5xl mb-4">🎾</div>
               <h4 className="text-xl font-bold mb-2">Tênis</h4>
               <p className="text-gray-400 text-sm">
                 Sets, games e tie-breaks. Controle completo das suas partidas de
                 tênis.
               </p>
-            </div>
+              <span className="inline-block mt-3 text-xs text-emerald-400 border border-emerald-400/30 rounded-full px-3 py-1">
+                Nova partida →
+              </span>
+            </Link>
 
             {/* Vôlei */}
             <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10 transition-all">
