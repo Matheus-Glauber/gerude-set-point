@@ -1,0 +1,68 @@
+@startuml autenticacao
+
+title Jornada de Autenticação (Login)
+
+actor "Usuário" as Usuario
+participant "Interface do Sistema\n(/authentication)" as UI
+participant "API\nPOST /api/v1/auth/login" as API
+participant "UserService\nauthenticationUser()" as Service
+participant "passwordService\ncomparePassword()" as PwdService
+database "Banco de Dados\n(users)" as DB
+
+Usuario -> UI : Acessa /authentication
+activate UI
+UI --> Usuario : Exibe formulário de login\n(email + senha)
+
+Usuario -> UI : Preenche credenciais e clica em "Entrar"
+
+UI -> API : POST /api/v1/auth/login
+activate API
+note right of UI
+  Request Body:
+  {
+    "email": "user@email.com",
+    "password": "SenhaSegura123!"
+  }
+end note
+
+API -> Service : authenticationUser({ email, password })
+activate Service
+
+Service -> DB : SELECT * FROM users WHERE email = $1
+activate DB
+DB --> Service : row (ou null)
+deactivate DB
+
+alt E-mail não encontrado
+    Service --> API : throws Error("Usuário não encontrado.")
+    API --> UI : 500 Internal Server Error
+    UI --> Usuario : Exibe mensagem de erro genérica
+end
+
+Service -> PwdService : comparePassword(password, hash)
+activate PwdService
+PwdService --> Service : true | false
+deactivate PwdService
+
+alt Senha incorreta
+    Service --> API : throws AuthError("Usuário ou Senha incorreta.")
+    deactivate Service
+    API --> UI : 401 Unauthorized\n{ error: "Usuário ou Senha incorreta." }
+    deactivate API
+    UI --> Usuario : Exibe erro: "Email ou senha inválidos."
+else Credenciais válidas
+    Service --> API : user { id, email, nickname, id_players, ... }
+    deactivate Service
+
+    API -> API : getIronSession(req, res)\nsession.user = user\nsession.save()
+
+    API --> UI : 200 OK\n{ success: true }
+    deactivate API
+
+    UI -> UI : router.push("/profile")
+    UI --> Usuario : Redireciona para /profile
+    deactivate UI
+end
+
+@enduml
+

@@ -1,0 +1,103 @@
+@startuml tie-break-set
+
+title Fluxo de Tie-Break no Set (6-6) e Super Tie-Break
+
+== PARTE 1 – Tie-Break de Set (6-6) ==
+
+actor "Usuário" as Usuario
+participant "Interface do Sistema" as UI
+participant "TennisMatchService" as Service
+database "Banco de Dados" as DB
+
+note over Usuario, DB
+  Contexto: Partida Normal Rápida ou Normal
+  Set 1 chega a 6-6 após um game ganho por algum jogador.
+end note
+
+Usuario -> UI : Último game do set levou o placar a 6-6
+UI -> Service : addPoint(matchId, playerId)
+activate Service
+
+Service -> Service : checkSetWinner(p1Games=6, p2Games=6, config)\n→ 6 >= 6 ✓  mas  6 - 6 = 0 < 2\n→ null (set não encerrado)\n→ needsTiebreak? tiebreakAt=6 AND 6==6 AND 6==6 → TRUE
+
+Service -> DB : markSetAsTiebreak(setId)\nSET tie_break = true
+activate DB
+DB --> Service : ok
+deactivate DB
+
+Service -> DB : createGame(\n  set_id, game_number,\n  is_tiebreak = TRUE,\n  server_id\n)
+activate DB
+DB --> Service : tieBreakGame { id, is_tiebreak: true }
+deactivate DB
+
+Service --> UI : fullMatchState\n{ currentGame.is_tiebreak: true,\n  currentSet.tie_break: true,\n  currentSet.player1_games: 6,\n  currentSet.player2_games: 6 }
+deactivate Service
+
+UI --> Usuario : Exibe indicador:\n"🎾 Tie-Break — Primeiro a 7 pontos\n(vença com 2 de vantagem)"
+
+note over UI : A pontuação agora é direta: 0, 1, 2, 3...\n(não usa Love/15/30/40)
+
+loop Pontuação do Tie-Break
+    Usuario -> UI : Clica em "+ Ponto" (Jogador X)
+    UI -> Service : addPoint(matchId, playerXId)
+    activate Service
+    Service -> Service : checkGameWinner(p1Points, p2Points, isTiebreak=true, target=7)\n→ Precisam de pX >= 7 E diff >= 2
+
+    alt Tie-Break NÃO encerrado
+        Service --> UI : fullMatchState (pontos atualizados)
+        deactivate Service
+        UI --> Usuario : Placar: P1: <n>  |  P2: <n>
+    else Tie-Break ENCERRADO (ex: P1=9, P2=7 → 9>=7 e diff=2)
+        Service -> DB : finishGame(gameId, winnerId)\nupdateSetGames(setId, p1Games=7, p2Games=6)
+        activate DB
+        DB --> Service : ok
+        deactivate DB
+
+        Service -> Service : checkSetWinner(7, 6, config, isTiebreakGame=true)\n→ isTiebreakGame=true → p1Games > p2Games → "player1"
+
+        Service -> DB : finishSet(setId, setWinnerId)
+        activate DB
+        DB --> Service : ok
+        deactivate DB
+
+        Service --> UI : fullMatchState\n(set 1 FINISHED, próximo set ou match ganho)
+        deactivate Service
+        UI --> Usuario : Placar atualiza:\n+1 set para vencedor do TB
+    end
+end
+
+== PARTE 2 – Super Tie-Break (Partida Completa) ==
+
+note over Usuario, DB
+  Contexto: Partida tipo SUPER_TIE_BREAK
+  A partida INTEIRA é um único tie-break até 10 pontos
+  (não possui sets de 6 games nem games regulares)
+end note
+
+Usuario -> UI : Partida Super Tie-Break criada\n(set 1, game 1, is_tiebreak=true)
+UI --> Usuario : Exibe indicador:\n"⚡ Super Tie-Break — Primeiro a 10 pontos\n(vença com 2 de vantagem)"
+
+loop Pontuação Super Tie-Break
+    Usuario -> UI : Clica em "+ Ponto" (Jogador X)
+    UI -> Service : addPoint(matchId, playerXId)
+    activate Service
+    Service -> Service : checkGameWinner(p1, p2, isTiebreak=true, target=10)\n→ Precisam de pX >= 10 E diff >= 2
+
+    alt Não encerrado (ex: 9-9)
+        Service --> UI : fullMatchState
+        deactivate Service
+        UI --> Usuario : Placar: P1: <n>  |  P2: <n>
+
+    else Encerrado (ex: P1=10, P2=7 → diff=3 >= 2)
+        Service -> DB : finishGame → finishSet → finishMatch
+        activate DB
+        DB --> Service : ok
+        deactivate DB
+        Service --> UI : fullMatchState\n{ status: 'FINISHED', winner: { id, nickName } }
+        deactivate Service
+        UI --> Usuario : Exibe banner:\n"🏆 <nickName> venceu!"
+    end
+end
+
+@enduml
+

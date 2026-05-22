@@ -1,0 +1,136 @@
+@startuml registrar-ponto
+
+title Jornada para Registrar um Ponto (Pontuação em Tempo Real)
+
+actor "Usuário" as Usuario
+participant "Interface do Sistema\n(/tennis/[id]/score)" as UI
+participant "API\nPOST /api/v1/tennis/matches/[id]/point" as API
+participant "TennisMatchService\naddPoint()" as Service
+participant "tennisMatchRepository" as Repo
+database "Banco de Dados" as DB
+
+Usuario -> UI : Acessa /tennis/<id>/score
+activate UI
+UI -> API : GET /api/v1/tennis/matches/<id>
+activate API
+API -> Repo : getFullMatchState(matchId)
+activate Repo
+Repo -> DB : SELECT match + sets + games
+activate DB
+DB --> Repo : dados completos
+deactivate DB
+Repo --> API : { match, sets, currentSet, currentGame, ... }
+deactivate Repo
+API --> UI : 200 OK { fullMatchState }
+deactivate API
+UI --> Usuario : Exibe placar:\nSets | Games | Pontos de cada jogador\n+ botões "+ Ponto"
+
+== Registrar Ponto ==
+
+Usuario -> UI : Clica em "+ Ponto" (Jogador X)
+
+UI -> API : POST /api/v1/tennis/matches/<id>/point\n{ player_id: "uuid-px" }
+activate API
+
+API -> Service : addPoint(matchId, scoringPlayerId)
+activate Service
+
+Service -> Repo : getFullMatchState(matchId)
+activate Repo
+DB --> Repo : estado atual
+Repo --> Service : { match, currentSet, currentGame }
+deactivate Repo
+
+alt Partida já finalizada
+    Service --> API : throws Error("Match is already finished")
+    deactivate Service
+    API --> UI : 409 Conflict\n{ error: "A partida já foi finalizada." }
+    UI --> Usuario : Exibe aviso de partida encerrada
+end
+
+Service -> Repo : updateGamePoints(gameId, newP1Points, newP2Points)
+activate Repo
+Repo -> DB : UPDATE single_match_games\nSET player1_points = $2, player2_points = $3
+activate DB
+DB --> Repo : ok
+deactivate DB
+deactivate Repo
+
+Service -> Repo : createEvent(POINT)
+note right : Registra evento no histórico
+
+Service -> Service : checkGameWinner(p1Points, p2Points, isTiebreak, target)
+
+alt Game NÃO foi vencido (pontuação parcial)
+    Service -> Repo : getFullMatchState(matchId)
+    Service --> API : fullMatchState atualizado
+    deactivate Service
+    API --> UI : 200 OK { fullMatchState }
+    UI --> Usuario : Atualiza placar em tela\n(pontos: Love/15/30/40/Adv/Deuce/TB count)
+
+else Game VENCIDO
+    Service -> Repo : finishGame(gameId, winnerId)
+    activate Repo
+    Repo -> DB : UPDATE single_match_games SET status='FINISHED', winner_id=$2
+    DB --> Repo : ok
+    deactivate Repo
+
+    Service -> Repo : updateSetGames(setId, newP1Games, newP2Games)
+    Service -> Repo : createEvent(GAME_WON)
+
+    Service -> Service : checkSetWinner(p1Games, p2Games, config, isTiebreakGame)
+
+    alt Set NÃO foi vencido (games parciais)
+        Service -> Service : needsTiebreak?\n(p1Games == 6 AND p2Games == 6)
+
+        alt Tie-Break necessário (6-6)
+            Service -> Repo : markSetAsTiebreak(setId)
+        end
+
+        Service -> Repo : createGame(setId, nextGameNumber,\nserverId, isTiebreak)
+        note right : Saque alterna a cada game\n(getServerId baseado em totalGamesPlayed)
+
+        Service -> Repo : getFullMatchState(matchId)
+        Service --> API : fullMatchState atualizado
+        deactivate Service
+        API --> UI : 200 OK { fullMatchState }
+        UI --> Usuario : Atualiza placar\n(mais 1 game para vencedor)\nExibe 🔄 se deve trocar de lado
+
+    else Set VENCIDO
+        Service -> Repo : finishSet(setId, setWinnerId)
+        Service -> Repo : createEvent(SET_WON)
+
+        Service -> Repo : getAllSets(matchId)
+        Service -> Service : countSetsWon(p1, p2)
+
+        alt Match NÃO foi vencido (sets parciais)
+            Service -> Repo : createSet(matchId, nextSetNumber)
+            Service -> Repo : createGame(newSetId, game_number=1, serverId)
+
+            Service -> Repo : getFullMatchState(matchId)
+            Service --> API : fullMatchState atualizado
+            deactivate Service
+            API --> UI : 200 OK { fullMatchState }
+            UI --> Usuario : Atualiza sets\nExibe novo set iniciado
+
+        else Match VENCIDO
+            Service -> Repo : finishMatch(matchId, matchWinnerId)
+            activate Repo
+            Repo -> DB : UPDATE single_tennis_matches\nSET status='FINISHED', winner_id=$2
+            DB --> Repo : ok
+            deactivate Repo
+            Service -> Repo : createEvent(MATCH_WON)
+
+            Service -> Repo : getFullMatchState(matchId)
+            Service --> API : fullMatchState { status: 'FINISHED', winner: {...} }
+            deactivate Service
+            API --> UI : 200 OK { status: 'FINISHED', winner: {...} }
+            UI --> Usuario : Exibe banner de vencedor:\n"🏆 <nickName> venceu!"
+        end
+    end
+end
+
+deactivate UI
+
+@enduml
+

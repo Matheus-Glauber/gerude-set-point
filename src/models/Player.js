@@ -12,6 +12,7 @@ export function Player({
   updatedAt,
   updatedBy,
   auditObservations,
+  is_guest,
 }) {
   return {
     id,
@@ -27,5 +28,6 @@ export function Player({
     updatedAt,
     updatedBy,
     auditObservations,
+    is_guest: is_guest ?? false,
   };
 }
