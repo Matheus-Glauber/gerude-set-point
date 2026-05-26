@@ -24,6 +24,14 @@ async function getMatch(matchId) {
   return res.json();
 }
 
+async function listMatches(cookie, params = {}) {
+  const query = new URLSearchParams(
+    Object.fromEntries(Object.entries(params).filter(([, v]) => v)),
+  ).toString();
+  const url = `${BASE_URL}/api/v1/tennis/matches${query ? `?${query}` : ""}`;
+  return fetch(url, { headers: { Cookie: cookie } });
+}
+
 async function scorePoint(matchId, playerId) {
   const res = await fetch(
     `${BASE_URL}/api/v1/tennis/matches/${matchId}/point`,
@@ -62,5 +70,12 @@ async function scoreInterleaved(matchId, p1Id, p2Id, sequence) {
   return state;
 }
 
-module.exports = { createMatch, getMatch, scorePoint, scorePoints, scoreInterleaved };
+module.exports = {
+  createMatch,
+  getMatch,
+  listMatches,
+  scorePoint,
+  scorePoints,
+  scoreInterleaved,
+};
 

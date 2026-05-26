@@ -36,5 +36,21 @@ async function registerAndLogin(suffix) {
   return loginTestUser(suffix);
 }
 
-module.exports = { registerTestUser, loginTestUser, registerAndLogin };
+/**
+ * Register a user and return both the cookie and the created user object
+ * (which includes id_players).
+ */
+async function registerAndLoginWithUser(suffix) {
+  const registerRes = await registerTestUser(suffix);
+  const userData = await registerRes.json();
+  const cookie = await loginTestUser(suffix);
+  return { cookie, user: userData };
+}
+
+module.exports = {
+  registerTestUser,
+  loginTestUser,
+  registerAndLogin,
+  registerAndLoginWithUser,
+};
 

@@ -344,3 +344,9 @@ export async function getMatchState(matchId) {
   return repo.getFullMatchState(matchId);
 }
 
+// ── List matches by player ────────────────────────────────────────────────
+
+export async function listMatches(playerId, filters = {}) {
+  return repo.getMatchesByPlayer(playerId, filters);
+}
+
