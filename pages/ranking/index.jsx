@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/router";
 import { getIronSession } from "iron-session";
 import { sessionOptions } from "src/lib/session";
+import Navbar from "src/components/Navbar";
 
 export async function getServerSideProps({ req, res }) {
   const session = await getIronSession(req, res, sessionOptions);
@@ -11,75 +11,6 @@ export async function getServerSideProps({ req, res }) {
   };
 }
 
-function Header({ user, onLogout }) {
-  return (
-    <header className="bg-gray-950 border-b border-emerald-500/30 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="shrink-0">
-            <h1 className="text-2xl font-extrabold tracking-tight">
-              <span className="text-emerald-400">Gerude</span>{" "}
-              <span className="text-white">SetPoint</span>
-            </h1>
-          </Link>
-          <nav className="hidden md:flex space-x-8">
-            <Link
-              href="/"
-              className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-            >
-              Início
-            </Link>
-            <Link
-              href={user ? "/tennis" : "/authentication"}
-              className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-            >
-              Partidas
-            </Link>
-            <Link
-              href="/ranking"
-              className="text-emerald-400 font-medium border-b border-emerald-400 pb-0.5"
-            >
-              Ranking
-            </Link>
-          </nav>
-          <div className="flex items-center space-x-3">
-            {user ? (
-              <>
-                <Link
-                  href="/profile"
-                  className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-                >
-                  {user.nickname}
-                </Link>
-                <button
-                  onClick={onLogout}
-                  className="px-4 py-2 text-sm font-medium text-red-400 border border-red-400/50 rounded-lg hover:bg-red-400/10 transition-all"
-                >
-                  Sair
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/authentication"
-                  className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-                >
-                  Entrar
-                </Link>
-                <Link
-                  href="/create_account"
-                  className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold"
-                >
-                  Criar Conta
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 function RankingRow({ position, player }) {
   const medalColors = {
@@ -168,7 +99,7 @@ export default function Ranking({ user }) {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-900 text-white">
-      <Header user={user} onLogout={handleLogout} />
+      <Navbar user={user} onLogout={handleLogout} />
 
       <main className="flex-1">
         <div className="absolute inset-0 bg-linear-to-br from-emerald-900/10 via-gray-900 to-gray-900 pointer-events-none" />
