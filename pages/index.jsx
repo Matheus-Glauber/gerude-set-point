@@ -39,12 +39,12 @@ function Home({ user }) {
               >
                 Início
               </a>
-              <a
-                href="#"
+              <Link
+                href={user ? "/tennis" : "/authentication"}
                 className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
               >
                 Partidas
-              </a>
+              </Link>
               <a
                 href="#"
                 className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"

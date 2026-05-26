@@ -286,9 +286,122 @@ async function getFullMatchState(matchId) {
   };
 }
 
+async function getMatchesByPlayer(
+  playerId,
+  { date_from, date_to, opponent_id, result } = {},
+) {
+  const values = [playerId];
+  let paramIdx = 2;
+  const conditions = [`(m.player1_id = $1 OR m.player2_id = $1)`];
+
+  if (date_from) {
+    conditions.push(`m.match_date >= $${paramIdx++}`);
+    values.push(date_from);
+  }
+  if (date_to) {
+    conditions.push(`m.match_date <= $${paramIdx++}`);
+    values.push(date_to);
+  }
+  if (opponent_id) {
+    conditions.push(
+      `(m.player1_id = $${paramIdx} OR m.player2_id = $${paramIdx})`,
+    );
+    paramIdx++;
+    values.push(opponent_id);
+  }
+  if (result === "won") {
+    conditions.push(`m.winner_id = $${paramIdx++}`);
+    values.push(playerId);
+  } else if (result === "lost") {
+    conditions.push(
+      `(m.status = 'FINISHED' AND m.winner_id != $${paramIdx++})`,
+    );
+    values.push(playerId);
+  }
+
+  const whereClause = conditions.join(" AND ");
+
+  const sql = `
+    SELECT
+      m.id,
+      m.match_type,
+      m.match_format,
+      m.status,
+      m.match_date,
+      m.created_at,
+      m.player1_id,
+      m.player2_id,
+      m.winner_id,
+      p1.id          AS p1_id,
+      p1."nickName"  AS p1_nick,
+      p1.name        AS p1_name,
+      p1.is_guest    AS p1_is_guest,
+      p2.id          AS p2_id,
+      p2."nickName"  AS p2_nick,
+      p2.name        AS p2_name,
+      p2.is_guest    AS p2_is_guest,
+      pw."nickName"  AS winner_nick,
+      pw.name        AS winner_name,
+      COALESCE(
+        JSON_AGG(
+          JSON_BUILD_OBJECT(
+            'id', s.id,
+            'set_number', s.set_number,
+            'player1_games', s.player1_games,
+            'player2_games', s.player2_games,
+            'status', s.status,
+            'winner_id', s.winner_id,
+            'tie_break', s.tie_break
+          ) ORDER BY s.set_number
+        ) FILTER (WHERE s.id IS NOT NULL),
+        '[]'::json
+      ) AS sets
+    FROM single_tennis_matches m
+    JOIN players p1 ON m.player1_id = p1.id
+    JOIN players p2 ON m.player2_id = p2.id
+    LEFT JOIN players pw ON m.winner_id = pw.id
+    LEFT JOIN single_match_sets s ON s.match_id = m.id
+    WHERE ${whereClause}
+    GROUP BY m.id, p1.id, p2.id, pw."nickName", pw.name
+    ORDER BY m.match_date DESC
+    LIMIT 100
+  `;
+
+  const queryResult = await query({ text: sql, values });
+
+  return queryResult.rows.map((row) => ({
+    id: row.id,
+    match_type: row.match_type,
+    match_format: row.match_format,
+    status: row.status,
+    match_date: row.match_date,
+    created_at: row.created_at,
+    player1_id: row.player1_id,
+    player2_id: row.player2_id,
+    winner_id: row.winner_id,
+    player1: {
+      id: row.p1_id,
+      nickName: row.p1_nick,
+      name: row.p1_name,
+      is_guest: row.p1_is_guest,
+    },
+    player2: {
+      id: row.p2_id,
+      nickName: row.p2_nick,
+      name: row.p2_name,
+      is_guest: row.p2_is_guest,
+    },
+    winner: row.winner_id
+      ? { id: row.winner_id, nickName: row.winner_nick, name: row.winner_name }
+      : null,
+    sets: row.sets,
+  }));
+}
+
 export {
   createMatch,
   getMatchById,
+  getMatchesByPlayer,
   finishMatch,
   createSet,
   getAllSets,
