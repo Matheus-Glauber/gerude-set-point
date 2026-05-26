@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { getIronSession } from "iron-session";
 import { sessionOptions } from "src/lib/session";
+import Navbar from "src/components/Navbar";
 
 export async function getServerSideProps({ req, res }) {
   const session = await getIronSession(req, res, sessionOptions);
@@ -19,83 +20,7 @@ function Home({ user }) {
   }
   return (
     <div className="flex flex-col min-h-screen bg-gray-900 text-white">
-      {/* Header */}
-      <header className="bg-gray-950 border-b border-emerald-500/30 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <div className="shrink-0">
-              <h1 className="text-2xl font-extrabold tracking-tight">
-                <span className="text-emerald-400">Gerude</span>{" "}
-                <span className="text-white">SetPoint</span>
-              </h1>
-            </div>
-
-            {/* Navegação Central */}
-            <nav className="hidden md:flex space-x-8">
-              <a
-                href="#"
-                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-              >
-                Início
-              </a>
-              <Link
-                href={user ? "/tennis" : "/authentication"}
-                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-              >
-                Partidas
-              </Link>
-              <a
-                href="#"
-                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-              >
-                Jogadores
-              </a>
-              <a
-                href="#"
-                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-              >
-                Ranking
-              </a>
-            </nav>
-
-            {/* Botões de Autenticação */}
-            <div className="flex items-center space-x-3">
-              {user ? (
-                <>
-                  <Link
-                    href="/profile"
-                    className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-                  >
-                    {user.nickname}
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="px-4 py-2 text-sm font-medium text-red-400 border border-red-400/50 rounded-lg hover:bg-red-400/10 transition-all"
-                  >
-                    Sair
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/authentication"
-                    className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-                  >
-                    Entrar
-                  </Link>
-                  <Link
-                    href="/create_account"
-                    className="px-4 py-2 text-sm bg-emerald-500 text-gray-900 rounded-lg hover:bg-emerald-400 transition-all font-bold"
-                  >
-                    Criar Conta
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+      <Navbar user={user} onLogout={handleLogout} />
 
       {/* Body / Main Content */}
       <main className="flex-1">
