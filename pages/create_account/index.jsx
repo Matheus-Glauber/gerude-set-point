@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import Navbar from "src/components/Navbar";
 
 function CreateAccount() {
   const router = useRouter();
@@ -83,34 +84,7 @@ function CreateAccount() {
   if (success) {
     return (
       <div className="flex flex-col min-h-screen bg-gray-900 text-white">
-        <header className="bg-gray-950 border-b border-emerald-500/30 shadow-lg">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16">
-              <div className="shrink-0">
-                <h1 className="text-2xl font-extrabold tracking-tight">
-                  <span className="text-emerald-400">Gerude</span>{" "}
-                  <span className="text-white">SetPoint</span>
-                </h1>
-              </div>
-              <nav className="hidden md:flex space-x-8">
-                <Link
-                  href="/"
-                  className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-                >
-                  Início
-                </Link>
-              </nav>
-              <div className="flex items-center space-x-3">
-                <Link
-                  href="/authentication"
-                  className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-                >
-                  Já Tenho uma Conta
-                </Link>
-              </div>
-            </div>
-          </div>
-        </header>
+        <Navbar user={null} />
 
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center px-4">
@@ -171,39 +145,7 @@ function CreateAccount() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-900 text-white">
-      <header className="bg-gray-950 border-b border-emerald-500/30 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <div className="shrink-0">
-              <h1 className="text-2xl font-extrabold tracking-tight">
-                <span className="text-emerald-400">Gerude</span>{" "}
-                <span className="text-white">SetPoint</span>
-              </h1>
-            </div>
-
-            {/* Navegação Central */}
-            <nav className="hidden md:flex space-x-8">
-              <Link
-                href="/"
-                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-              >
-                Início
-              </Link>
-            </nav>
-
-            {/* Botões de Autenticação */}
-            <div className="flex items-center space-x-3">
-              <Link
-                href="/authentication"
-                className="px-4 py-2 text-sm font-medium text-emerald-400 border border-emerald-400 rounded-lg hover:bg-emerald-400 hover:text-gray-900 transition-all"
-              >
-                Já Tenho uma Conta
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Navbar user={null} />
 
       <main className="flex-1">
         <section className="relative overflow-hidden">
