@@ -72,4 +72,30 @@ async function findPlayerById(id) {
   return Player(result.rows[0]);
 }
 
-export { createPlayer, createGuestPlayer, searchPlayers, findPlayerById };
+async function getPlayersRanking() {
+  const result = await query({
+    text: `
+      SELECT
+        p.id,
+        p."nickName",
+        p.name,
+        COUNT(CASE WHEN m.winner_id = p.id THEN 1 END)::int AS wins,
+        COUNT(CASE WHEN m.status = 'FINISHED' AND m.winner_id IS NOT NULL AND m.winner_id != p.id THEN 1 END)::int AS losses
+      FROM players p
+      LEFT JOIN single_tennis_matches m
+        ON (m.player1_id = p.id OR m.player2_id = p.id)
+      GROUP BY p.id, p."nickName", p.name
+      ORDER BY wins DESC, losses ASC, p."nickName"
+    `,
+  });
+
+  return result.rows.map((row) => ({
+    id: row.id,
+    nickName: row.nickName,
+    name: row.name,
+    wins: row.wins,
+    losses: row.losses,
+  }));
+}
+
+export { createPlayer, createGuestPlayer, searchPlayers, findPlayerById, getPlayersRanking };

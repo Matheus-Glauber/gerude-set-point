@@ -43,6 +43,12 @@ function Header({ user, onLogout }) {
             >
               Partidas
             </Link>
+            <Link
+              href="/ranking"
+              className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
+            >
+              Ranking
+            </Link>
           </nav>
           <div className="flex items-center space-x-3">
             {user && (
