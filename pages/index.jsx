@@ -45,18 +45,12 @@ function Home({ user }) {
               >
                 Partidas
               </Link>
-              <a
-                href="#"
-                className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
-              >
-                Jogadores
-              </a>
-              <a
-                href="#"
+              <Link
+                href="/ranking"
                 className="text-gray-300 hover:text-emerald-400 transition-colors font-medium"
               >
                 Ranking
-              </a>
+              </Link>
             </nav>
 
             {/* Botões de Autenticação */}
