@@ -21,6 +21,7 @@ const MATCH_TYPE_LABELS = {
 };
 
 
+
 function ResultBadge({ match, myPlayerId }) {
   if (match.status === "IN_PROGRESS") {
     return (
