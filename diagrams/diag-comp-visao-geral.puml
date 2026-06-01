@@ -1,0 +1,86 @@
+@startuml diag-comp-visao-geral
+!pragma layout smetana
+title Gerude Set Point — Visão Geral do Sistema
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #555555
+skinparam ArrowThickness 2
+
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+  FontSize 14
+}
+
+skinparam rectangle {
+  RoundCorner 18
+  BorderThickness 2
+}
+
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #AAAAAA
+  BorderThickness 1
+  FontSize 13
+}
+
+' ── Cores por responsabilidade ──────────────────
+skinparam rectangle<<usuario>>     { BackgroundColor #D6EAF8  BorderColor #2E86C1 }
+skinparam rectangle<<frontend>>    { BackgroundColor #D5F5E3  BorderColor #1E8449 }
+skinparam rectangle<<backend>>     { BackgroundColor #FEF9E7  BorderColor #B7950B }
+skinparam rectangle<<banco>>       { BackgroundColor #FDEDEC  BorderColor #C0392B }
+skinparam rectangle<<infra>>       { BackgroundColor #F4ECF7  BorderColor #7D3C98 }
+
+' ────────────────────────────────────────────────
+'  ATORES
+' ────────────────────────────────────────────────
+actor "👤 Jogador / Árbitro" as user
+
+' ────────────────────────────────────────────────
+'  COMPONENTES PRINCIPAIS
+' ────────────────────────────────────────────────
+
+rectangle "🖥️  Tela do Usuário\n(Navegador Web)" <<frontend>> as tela {
+  rectangle "Páginas Públicas\n(Início, Ranking, Perfil)" <<frontend>> as pg_public
+  rectangle "Login &\nCadastro" <<frontend>> as pg_auth
+  rectangle "🎾 Tênis\n(Criar, Placar ao vivo)" <<frontend>> as pg_tennis
+  rectangle "🏐 Vôlei\n(Criar, Placar ao vivo)" <<frontend>> as pg_volleyball
+}
+
+rectangle "⚙️  Servidor da Aplicação\n(Regras de Negócio & API)" <<backend>> as servidor {
+  rectangle "Autenticação\n(login seguro)" <<backend>> as auth
+  rectangle "Gestão de Jogadores" <<backend>> as jogadores
+  rectangle "Motor de Tênis\n(sets, games, tie-break, deuce)" <<backend>> as motor_tennis
+  rectangle "Motor de Vôlei\n(sets, pontos, rally)" <<backend>> as motor_volei
+}
+
+rectangle "🗄️  Banco de Dados\n(PostgreSQL)" <<banco>> as banco {
+  rectangle "Usuários & Jogadores" <<banco>> as bd_pessoas
+  rectangle "Partidas de Tênis\n(sets / games / eventos)" <<banco>> as bd_tennis
+  rectangle "Partidas de Vôlei\n(sets / eventos)" <<banco>> as bd_volei
+}
+
+rectangle "🐳  Infraestrutura\n(Docker)" <<infra>> as infra
+
+' ────────────────────────────────────────────────
+'  RELACIONAMENTOS
+' ────────────────────────────────────────────────
+
+user          --> tela        : acessa pelo navegador
+
+pg_auth       --> auth        : faz login / cria conta
+pg_public     --> jogadores   : consulta jogadores e ranking
+pg_tennis     --> motor_tennis: registra pontos e consulta placar
+pg_volleyball --> motor_volei : registra pontos e consulta placar
+
+auth          --> bd_pessoas  : salva / verifica usuários
+jogadores     --> bd_pessoas  : salva / busca jogadores
+motor_tennis  --> bd_tennis   : persiste partidas e eventos
+motor_volei   --> bd_volei    : persiste partidas e eventos
+
+banco         -[hidden]-> infra
+infra         ..> banco       : hospeda e gerencia o banco de dados
+
+@enduml
+

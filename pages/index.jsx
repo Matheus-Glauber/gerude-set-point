@@ -75,14 +75,20 @@ function Home({ user }) {
             </Link>
 
             {/* Vôlei */}
-            <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10 transition-all">
+            <Link
+              href={user ? "/volleyball/new" : "/authentication"}
+              className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all block"
+            >
               <div className="text-5xl mb-4">🏐</div>
               <h4 className="text-xl font-bold mb-2">Vôlei</h4>
               <p className="text-gray-400 text-sm">
-                Gerencie partidas de vôlei de quadra e de praia com placar em
-                tempo real.
+                Gerencie partidas de vôlei com rodízio, placar e registro de
+                ações em tempo real.
               </p>
-            </div>
+              <span className="inline-block mt-3 text-xs text-blue-400 border border-blue-400/30 rounded-full px-3 py-1">
+                Nova partida →
+              </span>
+            </Link>
 
             {/* Futsal */}
             <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 text-center hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10 transition-all">

@@ -15,7 +15,8 @@ export default function Navbar({ user, onLogout }) {
 
   const navLinks = [
     { href: "/", label: "Início" },
-    { href: user ? "/tennis" : "/authentication", label: "Partidas" },
+    { href: user ? "/tennis" : "/authentication", label: "🎾 Tênis" },
+    { href: user ? "/volleyball" : "/authentication", label: "🏐 Vôlei" },
     { href: "/ranking", label: "Ranking" },
   ];
 

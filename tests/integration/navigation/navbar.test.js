@@ -19,14 +19,15 @@ describe("Navbar – responsividade e remoção de Jogadores", () => {
     }
   });
 
-  test("página inicial deve conter os links de navegação esperados (Início e Partidas)", async () => {
+  test("página inicial deve conter os links de navegação esperados (Início, Tênis e Vôlei)", async () => {
     const res = await fetch(`${BASE_URL}/`);
     const html = await res.text();
 
     // Deve ter link para Início
     expect(html).toMatch(/Início/);
-    // Deve ter link para Partidas
-    expect(html).toMatch(/Partidas/);
+    // Deve ter links para Tênis e Vôlei (usando emojis para evitar problemas de encoding)
+    expect(html).toMatch(/🎾/);
+    expect(html).toMatch(/🏐/);
   });
 
   test("página inicial deve conter o botão de menu hambúrguer para mobile (aria-label)", async () => {
@@ -58,7 +59,8 @@ describe("Navbar – responsividade e remoção de Jogadores", () => {
     const html = await res.text();
 
     expect(html).toMatch(/Início/);
-    expect(html).toMatch(/Partidas/);
+    expect(html).toMatch(/🎾/);
+    expect(html).toMatch(/🏐/);
   });
 
   test("página de criar conta deve retornar 200", async () => {
