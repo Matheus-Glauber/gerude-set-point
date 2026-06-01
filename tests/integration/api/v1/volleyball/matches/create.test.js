@@ -1,4 +1,4 @@
-const { registerAndLogin } = require("../../../../../helpers/auth");
+const { registerAndLoginWithUser } = require("../../../../../helpers/auth");
 const { createGuestPlayer } = require("../../../../../helpers/players");
 const {
   createVolleyballMatch,
@@ -11,10 +11,13 @@ const BASE_URL = "http://localhost:3000";
 describe("POST /api/v1/volleyball/matches – criar partida", () => {
   const suffix = `${Date.now()}`;
   let cookie;
+  let myPlayer; // player linked to the authenticated user
   let p1, p2, p3, p4;
 
   beforeAll(async () => {
-    cookie = await registerAndLogin(`vcreate${suffix}`);
+    const { cookie: c, user } = await registerAndLoginWithUser(`vcreate${suffix}`);
+    cookie = c;
+    myPlayer = { id: user.id_players };
     p1 = await createGuestPlayer(`vc1${suffix}`);
     p2 = await createGuestPlayer(`vc2${suffix}`);
     p3 = await createGuestPlayer(`vc3${suffix}`);
@@ -107,7 +110,7 @@ describe("POST /api/v1/volleyball/matches – criar partida", () => {
   });
 
   test("deve listar partidas do usuário autenticado", async () => {
-    await createVolleyballMatch({ cookie, team1_player_ids: [p1.id], team2_player_ids: [p2.id] });
+    await createVolleyballMatch({ cookie, team1_player_ids: [myPlayer.id], team2_player_ids: [p1.id] });
     const listRes = await listVolleyballMatches(cookie);
     expect(listRes.status).toBe(200);
     const matches = await listRes.json();
